@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. This file is generated from commit messages by [git-cliff](https://git-cliff.org) when the `release` workflow runs.
 
+## [1.6.1](https://github.com/betterlib/hono-feed/releases/tag/v1.6.1) - 2026-12-24
+
+### Bug fixes
+
+- **lint:** Check titles for markup in linear time (#279)
+- Split HTML the way a browser does when resolving URLs in content (#285)
+- **validate:** Reject podcast entries without their required fields (#276)
+- **serve:** Accept a Feed from another entry point in CommonJS (#278)
+
+### Documentation
+
+- Add a security policy and security notes (#282)
+
 ## [1.6.0](https://github.com/betterlib/hono-feed/releases/tag/v1.6.0) - 2026-12-24
 
 ### Features
@@ -450,6 +463,7 @@ No user-facing changes.
 
 - Add README and CONTRIBUTING
 
+[1.6.1]: https://github.com/betterlib/hono-feed/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/betterlib/hono-feed/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/betterlib/hono-feed/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/betterlib/hono-feed/compare/v1.4.0...v1.4.1
