@@ -290,6 +290,23 @@ describe('lintInput rules', () => {
     })
     expect(lintInput(ok, 'rss')).toEqual([])
   })
+  it('warns when contentText is the only body of an RSS item', () => {
+    const [first] = clean.items
+    const input: FeedInput = { ...clean, items: [first, { ...first, id: '2', contentText: 'c' }] }
+
+    expect(lintInput(input, 'rss')).toEqual([
+      expect.stringMatching(/^item\[1\]: "contentText" is not emitted in RSS/),
+    ])
+    expect(lintInput(input, 'atom')).toEqual([])
+    expect(lintInput(input, 'json')).toEqual([])
+    expect(lintInput(input, 'rss', { ignore: ['item-body'] })).toEqual([])
+  })
+
+  it('does not warn about contentText when the RSS item has another body', () => {
+    expect(lintInput(withItem({ contentText: 'c', content: '<p>c</p>' }), 'rss')).toEqual([])
+    expect(lintInput(withItem({ contentText: 'c', description: 'd' }), 'rss')).toEqual([])
+  })
+
   it('warns when RSS drops additional enclosures', () => {
     const input = withItem({
       enclosure: [
