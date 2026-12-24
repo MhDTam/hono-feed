@@ -22,6 +22,13 @@ const input: FeedInput = {
 }
 
 describe('toRSS', () => {
+  it('leaves contentText out, since RSS body fields hold HTML', () => {
+    const items = [{ ...input.items[0], contentText: 'plain body' }]
+    for (const rssVersion of ['2.0', '1.1', '1.0'] as const) {
+      expect(toRSS({ ...input, items }, { rssVersion })).toBe(toRSS(input, { rssVersion }))
+    }
+  })
+
   const xml = toRSS(input, { baseUrl: 'https://example.com', feedUrl: 'https://example.com/feed' })
 
   it('emits the declaration, atom:self, RFC822 date, CDATA content and guid', () => {

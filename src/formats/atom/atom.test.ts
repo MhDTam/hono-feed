@@ -144,6 +144,24 @@ describe('toAtom', () => {
     expect(out).not.toContain('\u0007')
   })
 
+  it('emits contentText as text content when there is no HTML content', () => {
+    const textItem = { ...input.items[0], content: undefined, contentText: 'a < b & c' }
+    const text = { ...input, items: [textItem] }
+    expect(toAtom(text)).toContain('<content type="text">a &lt; b &amp; c</content>')
+    expect(toAtom(text, { atomVersion: '0.3', suppressDeprecationWarnings: true })).toContain(
+      '<content type="text/plain" mode="escaped">a &lt; b &amp; c</content>',
+    )
+  })
+
+  it('emits a single content element, the HTML one, when both bodies are set', () => {
+    const both = { ...input, items: [{ ...input.items[0], contentText: 'plain' }] }
+    for (const atomVersion of ['1.0', '0.3'] as const) {
+      const out = toAtom(both, { atomVersion, suppressDeprecationWarnings: true })
+      expect(out.match(/<content /g)).toHaveLength(1)
+      expect(out).not.toContain('plain')
+    }
+  })
+
   it('emits Atom 0.3 when atomVersion is 0.3', () => {
     const out = toAtom(input, { atomVersion: '0.3' })
     expect(out).toContain('<feed version="0.3" xmlns="http://purl.org/atom/ns#"')

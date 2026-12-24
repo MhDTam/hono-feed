@@ -223,9 +223,13 @@ describe('validateInput', () => {
         },
       ],
     }
-    expect(() => validateInput(bare, 'atom')).toThrow(/requires "link" \(or "content"\)/)
+    expect(() => validateInput(bare, 'atom')).toThrow(
+      /requires "link" \(or "content" or "contentText"\)/,
+    )
     const withContent = { ...bare, items: [{ ...bare.items[0], content: '<p>b</p>' }] }
     expect(() => validateInput(withContent, 'atom')).not.toThrow()
+    const withText = { ...bare, items: [{ ...bare.items[0], contentText: 'b' }] }
+    expect(() => validateInput(withText, 'atom')).not.toThrow()
   })
 
   it('requires id/link and content/description per JSON Feed item', () => {
@@ -241,6 +245,9 @@ describe('validateInput', () => {
     }
     expect(() => validateInput(noBody, 'json')).toThrow(/requires "content"/)
     expect(() => validateInput(noBody, 'rss')).not.toThrow()
+
+    const textOnly = { ...noBody, items: [{ ...noBody.items[0], contentText: 'b' }] }
+    expect(() => validateInput(textOnly, 'json')).not.toThrow()
   })
 
   it('requires updated for an Atom feed with no items', () => {

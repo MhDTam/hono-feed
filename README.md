@@ -363,14 +363,16 @@ Rather than emit a document that violates its spec, `serveFeed` checks these req
 | Format | The feed needs | Every item needs |
 | --- | --- | --- |
 | RSS | `link` (falls back to `feedUrl`, then the request URL) | — |
-| Atom | an `author` (here, or on every item) · `updated` when there are no items · `id` must be an absolute IRI | `id` or `link` (ids must be absolute IRIs) · `updated` or `published` · `link` or `content` |
-| JSON Feed | — | `id` or `link` · `content` or `description` |
+| Atom | an `author` (here, or on every item) · `updated` when there are no items · `id` must be an absolute IRI | `id` or `link` (ids must be absolute IRIs) · `updated` or `published` · `link`, `content` or `contentText` |
+| JSON Feed | — | `id` or `link` · `content`, `contentText` or `description` |
 
 Deprecated versions add a few more, such as `language` for RSS 0.91, with equally specific error messages.
 
 `Enclosure.length` is optional in the shared model, but RSS's `<enclosure>` requires the attribute. When it's unset, RSS emits `length="0"`, following the RSS Best Practices Profile ("If the length of an enclosure cannot be determined, a publisher SHOULD use a length of zero"). JSON Feed omits `size_in_bytes` instead, since it's optional there.
 
 An item can have several enclosures. RSS keeps only the first, as the RSS Best Practices Profile recommends one per item. Atom limits only `rel="alternate"` links ([RFC 4287 §4.1.2](https://www.rfc-editor.org/rfc/rfc4287#section-4.1.2)), so it emits a `<link rel="enclosure">` for each one, and JSON Feed lists them all in `attachments`.
+
+Set `contentText` to give an item a plain-text body besides its `description` (the summary) and `content` (the HTML body). JSON Feed emits it as `content_text`, next to `content_html` when both are set. Atom allows one content element per entry ([RFC 4287 §4.1.2](https://www.rfc-editor.org/rfc/rfc4287#section-4.1.2)), so it emits `<content type="text">` only when `content` is unset. RSS leaves it out, because its body fields hold HTML.
 
 An item's `comments` URL becomes `<comments>` in RSS 2.0 and `<link rel="replies">` (RFC 4685) in Atom 1.0; JSON Feed has no equivalent.
 

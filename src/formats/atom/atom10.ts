@@ -84,6 +84,8 @@ function atomEntry10(item: FeedItem, options: FeedOptions, base?: string): Node 
   if (item.description) ch.push(tag('summary', item.description))
   // content type="html" body is escaped as a text node.
   if (item.content) ch.push(el('content', { type: 'html' }, item.content))
+  // RFC 4287 §4.1.2 allows one atom:content per entry, so the HTML body wins.
+  else if (item.contentText) ch.push(el('content', { type: 'text' }, item.contentText))
 
   if (item.source) {
     const self = el('link', { rel: 'self', href: absolutize(item.source.url, base) })

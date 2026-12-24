@@ -42,6 +42,9 @@ function atomEntry03(item: FeedItem, base?: string): Node {
   ch.push(tag('modified', rfc3339(item.updated ?? item.published ?? new Date())))
   if (item.description) ch.push(tag('summary', item.description))
   if (item.content) ch.push(el('content', { type: 'text/html', mode: 'escaped' }, item.content))
+  else if (item.contentText) {
+    ch.push(el('content', { type: 'text/plain', mode: 'escaped' }, item.contentText))
+  }
 
   ch.push(...atomPeople(item.author, undefined, 'url', base))
 

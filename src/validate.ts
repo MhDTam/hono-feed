@@ -164,8 +164,10 @@ export function assertFormatRequirements(input: FeedInput, format: FeedFormat): 
       }
       assertValidDate(item.source?.updated, `item[${i}].source.updated`)
       // RFC 4287 §4.1.2: an entry without atom:content must carry a rel="alternate" link.
-      if (!item.link && !item.content) {
-        throw new TypeError(`hono-feed: Atom item[${i}] requires "link" (or "content")`)
+      if (!item.link && !item.content && !item.contentText) {
+        throw new TypeError(
+          `hono-feed: Atom item[${i}] requires "link" (or "content" or "contentText")`,
+        )
       }
       assertDistinctAlternates(item.links, `item[${i}].links`, item.link !== undefined)
     }
@@ -176,8 +178,10 @@ export function assertFormatRequirements(input: FeedInput, format: FeedFormat): 
         throw new TypeError(`hono-feed: JSON Feed item[${i}] requires "id" (or "link")`)
       }
       // Every item needs content_html or content_text (description backs content_text).
-      if (!item.content && !item.description) {
-        throw new TypeError(`hono-feed: JSON Feed item[${i}] requires "content" (or "description")`)
+      if (!item.content && !item.contentText && !item.description) {
+        throw new TypeError(
+          `hono-feed: JSON Feed item[${i}] requires "content" (or "contentText" or "description")`,
+        )
       }
     }
   })

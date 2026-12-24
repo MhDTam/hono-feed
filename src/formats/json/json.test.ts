@@ -44,6 +44,27 @@ describe('toJSONFeed', () => {
     expect(json.items[0].date_published).toBe('2026-06-29T00:00:00.000Z')
   })
 
+  it('emits summary, content_html and content_text together when contentText is set', () => {
+    const item = { ...input.items[0], description: 'summary', contentText: 'body' }
+    const bodies = (fields: Partial<typeof item>) => {
+      const { summary, content_html, content_text } = JSON.parse(
+        toJSONFeed({ ...input, items: [{ ...item, ...fields }] }),
+      ).items[0]
+      return { summary, content_html, content_text }
+    }
+    const html = '<p>body</p>'
+
+    expect(bodies({})).toEqual({ summary: 'summary', content_html: html, content_text: 'body' })
+    // Plain text wins over the summary fallback.
+    expect(bodies({ content: undefined })).toEqual({ summary: 'summary', content_text: 'body' })
+    // Without contentText nothing changes: the summary backs content_text only when there is no HTML.
+    expect(bodies({ contentText: undefined })).toEqual({ summary: 'summary', content_html: html })
+    expect(bodies({ content: undefined, contentText: undefined })).toEqual({
+      summary: 'summary',
+      content_text: 'summary',
+    })
+  })
+
   it('maps hub to hubs: [{ type: "WebSub", url }], absolutized; single URL also accepted', () => {
     const withHubs = JSON.parse(
       toJSONFeed(
