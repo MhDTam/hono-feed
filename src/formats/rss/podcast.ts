@@ -4,15 +4,17 @@ import type {
   FeedItem,
   FeedOptions,
   ItemPodcast,
+  PodcastAlternateEnclosure,
   PodcastImage,
   PodcastImages,
   PodcastLicense,
   PodcastLocation,
   PodcastPerson,
+  PodcastRemoteItem,
   PodcastSocialInteract,
   PodcastTxt,
 } from '../../types'
-import { rfc822 } from '../../utils/date'
+import { rfc822, rfc3339 } from '../../utils/date'
 import { toList } from '../../utils/list'
 import { absolutize } from '../../utils/url'
 import { el, type Node, tag } from '../../utils/xml'
@@ -45,10 +47,14 @@ function hasPodcastNsFeedFields(p: NonNullable<FeedOptions['podcast']>): boolean
     (p.person?.length ?? 0) > 0 ||
     p.license !== undefined ||
     p.medium !== undefined ||
+    p.updateFrequency !== undefined ||
     p.location !== undefined ||
     toList(p.podcastImage).length > 0 ||
     p.images !== undefined ||
     (p.trailer?.length ?? 0) > 0 ||
+    (p.remoteItem?.length ?? 0) > 0 ||
+    (p.podroll?.length ?? 0) > 0 ||
+    p.publisher !== undefined ||
     (p.socialInteract?.length ?? 0) > 0 ||
     (p.txt?.length ?? 0) > 0
   )
@@ -80,6 +86,7 @@ function hasPodcastNsItemFields(p: ItemPodcast): boolean {
     (p.socialInteract?.length ?? 0) > 0 ||
     p.podcastSeason !== undefined ||
     p.podcastEpisode !== undefined ||
+    (p.alternateEnclosure?.length ?? 0) > 0 ||
     (p.txt?.length ?? 0) > 0
   )
 }
@@ -239,6 +246,20 @@ export function podcastChannelNodes(p: FeedOptions['podcast'], base: string | un
     }
   }
   if (p.medium) nodes.push(tag('podcast:medium', p.medium))
+  if (p.updateFrequency !== undefined) {
+    const { text, rrule, dtstart, complete } = p.updateFrequency
+    nodes.push(
+      el(
+        'podcast:updateFrequency',
+        {
+          rrule,
+          dtstart: dtstart === undefined ? undefined : rfc3339(dtstart),
+          complete: complete === undefined ? undefined : complete ? 'true' : 'false',
+        },
+        text,
+      ),
+    )
+  }
   for (const trailer of p.trailer ?? []) {
     nodes.push(
       el(
@@ -254,8 +275,32 @@ export function podcastChannelNodes(p: FeedOptions['podcast'], base: string | un
       ),
     )
   }
+  for (const item of p.remoteItem ?? []) nodes.push(remoteItemNode(item, base))
+  if (p.podroll?.length) {
+    nodes.push(
+      tag(
+        'podcast:podroll',
+        p.podroll.map((item) => remoteItemNode(item, base)),
+      ),
+    )
+  }
+  if (p.publisher) {
+    nodes.push(
+      tag('podcast:publisher', [remoteItemNode({ ...p.publisher, medium: 'publisher' }, base)]),
+    )
+  }
   nodes.push(...sharedPodcastNodes(p, base))
   return nodes
+}
+
+function remoteItemNode(item: PodcastRemoteItem, base: string | undefined): Node {
+  return el('podcast:remoteItem', {
+    feedGuid: item.feedGuid,
+    feedUrl: absolutize(item.feedUrl, base),
+    itemGuid: item.itemGuid,
+    medium: item.medium,
+    title: item.title,
+  })
 }
 
 /**
@@ -324,6 +369,37 @@ export function podcastItemNodes(
       ),
     )
   }
+  for (const alternate of podcast.alternateEnclosure ?? []) {
+    nodes.push(alternateEnclosureNode(alternate, base))
+  }
   nodes.push(...sharedPodcastNodes(podcast, base))
   return nodes
+}
+
+function alternateEnclosureNode(
+  alternate: PodcastAlternateEnclosure,
+  base: string | undefined,
+): Node {
+  const { integrity } = alternate
+  const children = alternate.source.map(({ uri, contentType }) =>
+    el('podcast:source', { uri: absolutize(uri, base), contentType }),
+  )
+  if (integrity) {
+    children.push(el('podcast:integrity', { type: integrity.type, value: integrity.value }))
+  }
+  return el(
+    'podcast:alternateEnclosure',
+    {
+      type: alternate.type,
+      length: alternate.length,
+      bitrate: alternate.bitrate,
+      height: alternate.height,
+      lang: alternate.lang,
+      title: alternate.title,
+      rel: alternate.rel,
+      codecs: alternate.codecs,
+      default: alternate.default === undefined ? undefined : String(alternate.default),
+    },
+    children,
+  )
 }
