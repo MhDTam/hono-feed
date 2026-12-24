@@ -10,6 +10,7 @@ import type {
   PodcastLicense,
   PodcastLocation,
   PodcastPerson,
+  PodcastRemoteItem,
   PodcastSocialInteract,
   PodcastTxt,
 } from '../../types'
@@ -51,6 +52,9 @@ function hasPodcastNsFeedFields(p: NonNullable<FeedOptions['podcast']>): boolean
     toList(p.podcastImage).length > 0 ||
     p.images !== undefined ||
     (p.trailer?.length ?? 0) > 0 ||
+    (p.remoteItem?.length ?? 0) > 0 ||
+    (p.podroll?.length ?? 0) > 0 ||
+    p.publisher !== undefined ||
     (p.socialInteract?.length ?? 0) > 0 ||
     (p.txt?.length ?? 0) > 0
   )
@@ -271,8 +275,32 @@ export function podcastChannelNodes(p: FeedOptions['podcast'], base: string | un
       ),
     )
   }
+  for (const item of p.remoteItem ?? []) nodes.push(remoteItemNode(item, base))
+  if (p.podroll?.length) {
+    nodes.push(
+      tag(
+        'podcast:podroll',
+        p.podroll.map((item) => remoteItemNode(item, base)),
+      ),
+    )
+  }
+  if (p.publisher) {
+    nodes.push(
+      tag('podcast:publisher', [remoteItemNode({ ...p.publisher, medium: 'publisher' }, base)]),
+    )
+  }
   nodes.push(...sharedPodcastNodes(p, base))
   return nodes
+}
+
+function remoteItemNode(item: PodcastRemoteItem, base: string | undefined): Node {
+  return el('podcast:remoteItem', {
+    feedGuid: item.feedGuid,
+    feedUrl: absolutize(item.feedUrl, base),
+    itemGuid: item.itemGuid,
+    medium: item.medium,
+    title: item.title,
+  })
 }
 
 /**
