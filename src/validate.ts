@@ -1,4 +1,12 @@
-import type { FeedFormat, FeedInput, FeedLink, PodcastImage, PodcastSocialInteract } from './types'
+import type {
+  FeedFormat,
+  FeedInput,
+  FeedLink,
+  PodcastImage,
+  PodcastLicense,
+  PodcastPerson,
+  PodcastSocialInteract,
+} from './types'
 import { assertValidDate } from './utils/date'
 import { RESERVED_LINK_RELS } from './utils/links'
 import { toList } from './utils/list'
@@ -47,12 +55,17 @@ export function assertValidFeedData(input: FeedInput): void {
   assertNonNegativeInteger(options.ttl, '"ttl"')
 
   if (options.podcast) {
+    options.podcast.funding?.forEach((funding, j) => {
+      assertRequiredFields(funding, ['url'], `feed.podcast.funding[${j}]`)
+    })
     options.podcast.trailer?.forEach((trailer, j) => {
+      assertRequiredFields(trailer, ['title', 'url', 'pubDate'], `feed.podcast.trailer[${j}]`)
       assertNonNegativeInteger(trailer.length, `feed.podcast.trailer[${j}].length`)
       assertNonNegativeInteger(trailer.season, `feed.podcast.trailer[${j}].season`)
     })
     assertValidSocialInteract(options.podcast.socialInteract, 'feed.podcast.socialInteract')
     assertValidPodcastImages(options.podcast.podcastImage, 'feed.podcast.podcastImage')
+    assertValidPersonAndLicense(options.podcast, 'feed.podcast')
   }
 
   items.forEach((item, i) => {
@@ -106,6 +119,10 @@ export function assertValidFeedData(input: FeedInput): void {
       )
       assertValidSocialInteract(item.podcast.socialInteract, `item[${i}].podcast.socialInteract`)
       assertValidPodcastImages(item.podcast.podcastImage, `item[${i}].podcast.podcastImage`)
+      assertValidPersonAndLicense(item.podcast, `item[${i}].podcast`)
+      item.podcast.transcript?.forEach((transcript, j) => {
+        assertRequiredFields(transcript, ['url', 'type'], `item[${i}].podcast.transcript[${j}]`)
+      })
     }
     if (item.source && (!item.source.title || !item.source.url)) {
       throw new TypeError(`hono-feed: item[${i}] "source" requires both "title" and "url"`)
@@ -206,6 +223,27 @@ function assertValidLinks(links: FeedLink[] | undefined, label: string): void {
     }
     assertNonNegativeInteger(link.length, `${label}[${j}].length`)
   })
+}
+
+function assertValidPersonAndLicense(
+  podcast: { person?: PodcastPerson[]; license?: PodcastLicense },
+  label: string,
+): void {
+  podcast.person?.forEach((person, j) => {
+    assertRequiredFields(person, ['name'], `${label}.person[${j}]`)
+  })
+  if (podcast.license) assertRequiredFields(podcast.license, ['identifier'], `${label}.license`)
+}
+
+// The types already require these, but data from a CMS or plain JavaScript can leave them out or empty.
+function assertRequiredFields<T>(
+  entry: T,
+  fields: ReadonlyArray<keyof T & string>,
+  label: string,
+): void {
+  for (const field of fields) {
+    if (!entry[field]) throw new TypeError(`hono-feed: ${label}.${field} is required`)
+  }
 }
 
 function assertValidPodcastImages(
