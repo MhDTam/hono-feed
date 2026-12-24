@@ -42,6 +42,7 @@ export type {
   PodcastRemoteItem,
   PodcastSeason,
   PodcastSocialInteract,
+  PodcastSoundbite,
   PodcastSource,
   PodcastTrailer,
   PodcastTranscript,

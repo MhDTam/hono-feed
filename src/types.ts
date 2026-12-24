@@ -210,6 +210,16 @@ export interface PodcastEpisode {
   display?: string
 }
 
+/** `podcast:soundbite` (Podcasting 2.0) — a highlighted clip or preview of an episode, in seconds. */
+export interface PodcastSoundbite {
+  /** Start offset within the episode, in seconds (fractional values allowed). */
+  startTime: number
+  /** Clip duration, in seconds (fractional values allowed). */
+  duration: number
+  /** Optional clip title (the element's text). */
+  title?: string
+}
+
 /** `podcast:source` (Podcasting 2.0) — one place an alternate enclosure can be downloaded or streamed from. */
 export interface PodcastSource {
   /** A relative URL is resolved against `baseUrl`; other schemes, such as `ipfs:`, are kept. */
@@ -415,6 +425,8 @@ export interface ItemPodcast {
   podcastSeason?: PodcastSeason
   /** `podcast:episode` — unlike `episode` (`itunes:episode`), it can be fractional and carry a display label. */
   podcastEpisode?: PodcastEpisode
+  /** `podcast:soundbite` — one element per entry. */
+  soundbite?: PodcastSoundbite[]
   /** `podcast:alternateEnclosure` — one element per entry. */
   alternateEnclosure?: PodcastAlternateEnclosure[]
   /** `podcast:txt` — one element per entry. */

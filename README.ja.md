@@ -523,6 +523,7 @@ feed.addItem({
 | `podcast:publisher` | `publisher: { feedGuid, feedUrl?, title? }` | なし |
 | `podcast:season` | なし | `podcastSeason: { number, name? }` |
 | `podcast:episode` | なし | `podcastEpisode: { number, display? }` |
+| `podcast:soundbite` | なし | `soundbite: [{ startTime, duration, title? }]` |
 | `podcast:alternateEnclosure` | なし | `alternateEnclosure: [{ type, source: [{ uri, contentType? }], length?, bitrate?, height?, lang?, title?, rel?, codecs?, default?, integrity? }]` |
 
 ```ts
@@ -534,6 +535,10 @@ feed.addItem({
     license: { identifier: 'CC-BY-4.0' },
     podcastSeason: { number: 2, name: 'Race to Mars' },
     podcastEpisode: { number: 12.5, display: 'Ch.12.5' },
+    soundbite: [
+      { startTime: 73.5, duration: 42.25, title: 'Why this matters' },
+      { startTime: 180, duration: 30 },
+    ],
   },
 })
 ```
