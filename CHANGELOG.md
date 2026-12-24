@@ -2,6 +2,30 @@
 
 All notable changes to this project are documented here. This file is generated from commit messages by [git-cliff](https://git-cliff.org) when the `release` workflow runs.
 
+## [1.5.0](https://github.com/betterlib/hono-feed/releases/tag/v1.5.0) - 2026-12-24
+
+### Features
+
+- **atom:** Emit optional source id and updated (RFC 4287 §4.2.11) (#235)
+- **serve:** Send Content-Language from feed language (#215)
+- **podcast:** Support language and rel on podcast:transcript (#241)
+- Add contentText for a plain-text item body (#244)
+- **podcast:** Support podcast:txt (#240)
+- **opml:** Support robots and contentDisposition in serveOpml (#239)
+- **discovery:** Support multiple feeds, per-link titles and hreflang (#252)
+
+### Bug fixes
+
+- **html:** Scan content in linear time (#247)
+- **serve:** Don't send a future Last-Modified (#248)
+- **serve:** Keep the host in self URLs when the path starts with // (#249)
+- **rss:** Emit item customXml in RSS 1.0 and 1.1 (#250)
+- **discovery:** Add Link headers to responses returned from fetch (#251)
+
+### Documentation
+
+- Thin the outline of the logo (#238)
+
 ## [1.4.1](https://github.com/betterlib/hono-feed/releases/tag/v1.4.1) - 2026-12-23
 
 ### Bug fixes
@@ -406,6 +430,7 @@ No user-facing changes.
 
 - Add README and CONTRIBUTING
 
+[1.5.0]: https://github.com/betterlib/hono-feed/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/betterlib/hono-feed/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/betterlib/hono-feed/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/betterlib/hono-feed/compare/v1.3.1...v1.3.2
