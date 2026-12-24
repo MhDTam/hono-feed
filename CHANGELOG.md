@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. This file is generated from commit messages by [git-cliff](https://git-cliff.org) when the `release` workflow runs.
 
+## [1.6.0](https://github.com/betterlib/hono-feed/releases/tag/v1.6.0) - 2026-12-24
+
+### Features
+
+- **negotiate:** Use defaultFormat for generic XML in Accept (#265)
+- **lint:** Warn about a language that is not a language tag (#270)
+- **podcast:** Support podcast:alternateEnclosure (#272)
+- Emit podcast:updateFrequency (#267)
+- **podcast:** Support podcast:remoteItem, podroll and publisher (#273)
+
+### Bug fixes
+
+- **xml:** Omit restricted controls in XML 1.1 feeds (#263)
+- Require a number on podcast season and episode tags (#264)
+- **serve:** Keep Vary and Link values that are already set (#268)
+- Treat an empty id, link or feedUrl as unset (#269)
+- **atom:** Mark a summary that contains HTML (#271)
+- **json:** Keep customJson keys that match an inherited property (#274)
+- **discovery:** Accept a title cut in the middle of an emoji (#275)
+
 ## [1.5.0](https://github.com/betterlib/hono-feed/releases/tag/v1.5.0) - 2026-12-24
 
 ### Features
@@ -430,6 +450,7 @@ No user-facing changes.
 
 - Add README and CONTRIBUTING
 
+[1.6.0]: https://github.com/betterlib/hono-feed/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/betterlib/hono-feed/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/betterlib/hono-feed/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/betterlib/hono-feed/compare/v1.3.2...v1.4.0
