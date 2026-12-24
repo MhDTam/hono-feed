@@ -20,6 +20,7 @@ export type LintRuleId =
   | 'future-date'
   | 'relative-url'
   | 'enclosure'
+  | 'item-body'
   | 'title'
   | 'item-count'
 
@@ -183,6 +184,13 @@ function lintItem(
         `item[${i}]: "${field}" has ${relative.length} relative URL(s), e.g. "${relative[0]}" — feed readers can't resolve them against your site; use absolute URLs`,
       )
     }
+  }
+  // RSS has no element for a plain-text body, so contentText is left out there.
+  if (format === 'rss' && item.contentText && !item.content && !item.description) {
+    warn(
+      'item-body',
+      `item[${i}]: "contentText" is not emitted in RSS, so the item has no body — set "content" or "description"`,
+    )
   }
   const enclosures = toList(item.enclosure)
   if (format === 'rss' && enclosures.length > 1) {
