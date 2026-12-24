@@ -44,6 +44,7 @@ export type {
   PodcastTrailer,
   PodcastTranscript,
   PodcastTxt,
+  PodcastUpdateFrequency,
   RssVersion,
   SerializeOptions,
   ServeFeedOptions,
